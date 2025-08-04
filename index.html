@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Telegram Login</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Roboto&display=swap');
+
+    body {
+      margin: 0; padding: 0;
+      font-family: 'Roboto', sans-serif;
+      background: #0088cc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      color: #fff;
+      user-select: none;
+    }
+
+    .container {
+      background: #fff;
+      color: #000;
+      width: 350px;
+      border-radius: 8px;
+      padding: 30px 25px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+
+    .logo {
+      margin-bottom: 20px;
+    }
+
+    .logo svg {
+      width: 80px;
+      height: 80px;
+    }
+
+    h2 {
+      margin-bottom: 25px;
+      font-weight: 700;
+      font-size: 24px;
+      color: #0088cc;
+    }
+
+    label {
+      display: block;
+      text-align: left;
+      font-weight: 600;
+      margin-bottom: 5px;
+      margin-top: 15px;
+    }
+
+    input[type="text"], input[type="tel"], input[type="number"] {
+      width: 100%;
+      padding: 12px 15px;
+      font-size: 16px;
+      border: 1.5px solid #0088cc;
+      border-radius: 5px;
+      outline: none;
+      box-sizing: border-box;
+      transition: border-color 0.3s ease;
+    }
+
+    input[type="text"]:focus, input[type="tel"]:focus, input[type="number"]:focus {
+      border-color: #005f8b;
+    }
+
+    button {
+      margin-top: 25px;
+      width: 100%;
+      background: #0088cc;
+      border: none;
+      color: white;
+      font-size: 18px;
+      padding: 12px;
+      border-radius: 5px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: background 0.3s ease;
+    }
+
+    button:hover {
+      background: #005f8b;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .success-message {
+      font-size: 18px;
+      color: green;
+      margin-top: 20px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="logo" aria-label="Telegram logo">
+      <svg viewBox="0 0 240 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="120" cy="120" r="120" fill="#0088cc"/>
+        <path d="M181.5 62.5L61.6455 120.015L97.0364 151.363L181.5 62.5Z" fill="white"/>
+        <path d="M61.6438 120.015L152.453 86.5285L134.545 157.514L61.6438 120.015Z" fill="#87c9f5"/>
+        <path d="M61.6455 120.015L97.0364 151.363L121.841 198.5L81.4091 160.655L101.311 137.64L61.6455 120.015Z" fill="#005f8b"/>
+      </svg>
+    </div>
+
+    <h2>Telegram Login</h2>
+
+    <form id="loginForm" autocomplete="off" novalidate>
+      <div id="step1">
+        <label for="phone">Phone number</label>
+        <input
+          type="tel"
+          id="phone"
+          name="phone"
+          placeholder="+251 9XXXXXXXX"
+          required
+          pattern="^\+?[\d\s]{9,20}$"
+          autocomplete="off"
+        />
+        <button type="submit">Next</button>
+      </div>
+
+      <div id="step2" class="hidden">
+        <p>A verification code has been sent to your phone.</p>
+        <label for="code">Enter the code</label>
+        <input
+          type="text"
+          id="code"
+          name="code"
+          placeholder="Enter code"
+          required
+          minlength="4"
+          maxlength="6"
+          autocomplete="off"
+          inputmode="numeric"
+          pattern="\d{4,6}"
+        />
+        <button type="submit">Log in</button>
+      </div>
+    </form>
+
+    <div id="successMessage" class="success-message hidden">
+      Login successful! Redirecting...
+    </div>
+  </div>
+
+  <script>
+    const loginForm = document.getElementById('loginForm');
+    const step1 = document.getElementById('step1');
+    const step2 = document.getElementById('step2');
+    const successMessage = document.getElementById('successMessage');
+
+    let capturedData = {};
+
+    loginForm.addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      if (!step1.classList.contains('hidden')) {
+        // Step 1: phone submitted
+        const phoneInput = document.getElementById('phone');
+        let phone = phoneInput.value.trim();
+
+        // Remove multiple spaces inside phone (keep + and digits)
+        phone = phone.replace(/[^\d+]/g, '');
+
+        if (phone.length < 9) {
+          alert('Please enter a valid phone number.');
+          return;
+        }
+        capturedData.phone = phone;
+
+        // Switch UI to step 2
+        step1.classList.add('hidden');
+        step2.classList.remove('hidden');
+        document.getElementById('code').focus();
+
+      } else if (!step2.classList.contains('hidden')) {
+        // Step 2: code submitted
+        const codeInput = document.getElementById('code');
+        const code = codeInput.value.trim();
+
+        if (!/^\d{4,6}$/.test(code)) {
+          alert('Please enter a valid 4-6 digit code.');
+          return;
+        }
+
+        capturedData.code = code;
+
+        // Show success message
+        loginForm.classList.add('hidden');
+        successMessage.classList.remove('hidden');
+
+        // Log captured data to console (for demo, replace with your storage if needed)
+        console.log('Captured login data:', capturedData);
+
+        // Simulate redirect after 2 seconds
+        setTimeout(() => {
+          alert('Redirecting to Telegram...');
+          // window.location.href = 'https://web.telegram.org/';
+        }, 2000);
+      }
+    });
+  </script>
+
+</body>
+</html>
